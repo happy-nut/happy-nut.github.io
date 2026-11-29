@@ -431,18 +431,18 @@ body:has(#post-list) {
 /* ---------- Intro ---------- */
 
 .intro {
-  margin-top: 4.5rem;
+  margin-top: 3.5rem;
   margin-bottom: 0.5rem;
-  padding-bottom: 3rem;
+  padding-bottom: 1.5rem;
   border-bottom: 1px solid var(--line);
 
   .intro-label {
     display: flex;
     gap: 0.75rem;
     align-items: center;
-    margin-bottom: 1.5rem;
+    margin: 0;
     color: var(--text-muted-color);
-    font-size: 0.85rem;
+    font-size: 0.95rem;
     letter-spacing: 0.02em;
 
     &::before {
@@ -451,28 +451,6 @@ body:has(#post-list) {
       height: 1px;
       background: currentcolor;
     }
-  }
-
-  .intro-title {
-    margin: 0 0 1.25rem;
-    color: var(--heading-color);
-    font-family: $text;
-    font-size: clamp(2.6rem, 6.5vw, 4.25rem);
-    font-weight: 700;
-    line-height: 1.15;
-    letter-spacing: -0.045em;
-
-    .w {
-      display: inline-block;
-    }
-  }
-
-  .intro-desc {
-    max-width: 30em;
-    margin: 0;
-    color: var(--text-muted-color);
-    font-size: 1.05rem;
-    line-height: 1.75;
   }
 }
 
@@ -903,23 +881,183 @@ h1.dynamic-title,
 
 /* ---------- Tags & chips ---------- */
 
-#tags {
-  gap: 0;
+/* ---------- Tags: a cloud sized by use, with filter and sort ---------- */
 
-  > div {
+#tag-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin: 0.5rem 0 1.75rem;
+
+  .tag-search {
+    display: flex;
+    flex: 1 1 14rem;
+    align-items: center;
+    gap: 0.55rem;
     margin: 0;
+    padding: 0.5rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    transition: border-color 0.2s ease;
+
+    &:focus-within {
+      border-color: var(--heading-color);
+    }
+
+    i {
+      color: var(--text-muted-color);
+      font-size: 0.8rem;
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--heading-color);
+      font: inherit;
+      font-size: 0.95rem;
+    }
   }
 
-  .tag {
-    @extend %chip;
-    font-size: 0.9rem;
-    padding: 0.3rem 0.75rem;
+  .tag-sort {
+    display: inline-flex;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
 
-    span {
-      @extend %meta;
-      margin: 0;
-      font-size: 0.7rem;
+    button {
+      padding: 0.3rem 0.7rem;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text-muted-color);
+      font: inherit;
+      font-size: 0.82rem;
+      transition: background-color 0.2s ease, color 0.2s ease;
+
+      &[aria-pressed='true'] {
+        background: var(--heading-color);
+        color: var(--main-bg);
+      }
     }
+  }
+
+  .tag-total {
+    @extend %meta;
+  }
+}
+
+#tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6rem 0.5rem;
+  margin: 0;
+
+  .tag {
+    display: inline-flex;
+    align-items: baseline;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--text-color);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    text-decoration: none;
+    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.35s $ease;
+
+    &[hidden] {
+      display: none;
+    }
+
+    .tag-hash {
+      margin-right: 0.12rem;
+      color: var(--text-muted-color);
+      opacity: 0.55;
+    }
+
+    sup {
+      @extend %meta;
+      top: -0.45em;
+      margin-left: 0.25rem;
+      font-size: 0.65rem;
+    }
+
+    &.tier-2 {
+      font-size: 0.98rem;
+    }
+
+    &.tier-3 {
+      color: var(--heading-color);
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    &.tier-4 {
+      padding: 0.35rem 0.95rem;
+      border-color: var(--heading-color);
+      background: var(--heading-color);
+      color: var(--main-bg);
+      font-size: 1.3rem;
+      font-weight: 700;
+
+      .tag-hash,
+      sup {
+        color: inherit;
+        opacity: 0.6;
+      }
+    }
+  }
+}
+
+.tag-empty {
+  @extend %meta;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+}
+
+@media (hover: hover) {
+  #tags .tag:hover {
+    border-color: var(--heading-color);
+    color: var(--heading-color);
+    transform: translateY(-2px) rotate(-1.5deg);
+  }
+
+  #tags .tag.tier-4:hover {
+    color: var(--main-bg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cat-tile {
+    animation: enter 0.7s $ease both;
+    animation-delay: calc(0.1s + var(--i) * 0.07s);
+
+    .cat-bar span {
+      animation: grow 1.1s $ease both;
+      animation-delay: calc(0.35s + var(--i) * 0.07s);
+    }
+  }
+
+  #tags.is-shuffling .tag {
+    animation: tag-in 0.5s $ease both;
+    animation-delay: calc(var(--i) * 18ms);
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes tag-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
   }
 }
 
@@ -1233,67 +1371,200 @@ div.highlighter-rouge:has(.code-header) {
   }
 }
 
-/* ---------- Categories ---------- */
+/* ---------- Categories: tiles ordered by size ---------- */
 
-#categories,
-.categories {
-  .card.categories {
-    @extend %card;
-    margin-bottom: 1.25rem;
-    overflow: hidden;
+#cat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
 
-    &:hover {
-      transform: none;
+/* post-body link styling (underline, sweep) has no place in tiles and chips */
+#cat-grid a,
+#tags a.tag {
+  background-image: none !important;
+  text-decoration: none !important;
+}
+
+#cat-grid .cat-name a,
+#cat-grid .cat-latest a {
+  border-bottom: 0 !important;
+}
+
+/* the name link stretches over the whole tile, so it is :hover anywhere on it; the theme's
+   post-link hover paints it orange with !important */
+#cat-grid a:hover,
+#tags a.tag:hover {
+  color: var(--heading-color) !important;
+}
+
+#tags a.tag.tier-4:hover {
+  color: var(--main-bg) !important;
+}
+
+.cat-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem 1.35rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.45s $ease;
+
+  /* the first tile — where most is written — spans two columns on wide screens */
+  &:first-child {
+    grid-column: span 2;
+
+    .cat-name {
+      font-size: 2rem;
+    }
+
+    @media (max-width: 575.98px) {
+      grid-column: auto;
     }
   }
 
-  .card-header {
-    padding: 1rem 1.25rem;
-    border-bottom: 1px solid var(--line);
-    background: transparent;
+  .cat-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .cat-no {
+    @extend %label;
+  }
+
+  .cat-count {
+    color: var(--heading-color);
+    font-size: 1.35rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+
+    small {
+      @extend %meta;
+      margin-left: 0.15rem;
+      font-weight: 400;
+    }
+  }
+
+  .cat-name {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+
+    a {
+      color: var(--heading-color);
+      text-decoration: none;
+      border-bottom: 0;
+
+      /* the whole tile opens the category; the small links inside sit above this layer */
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+      }
+    }
 
     i {
       color: var(--text-muted-color);
-    }
-
-    .mx-2 {
-      color: var(--heading-color);
-      font-family: $text;
-      font-size: 1.15rem;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      text-decoration: none;
-      border-bottom: 0;
-    }
-
-    .text-muted {
-      @extend %meta;
+      font-size: 0.85rem;
+      opacity: 0;
+      transform: translateX(-6px);
+      transition: opacity 0.25s ease, transform 0.4s $ease;
     }
   }
 
-  .list-group-item {
-    padding: 0.75rem 1.25rem 0.75rem 1.5rem;
-    border-color: var(--line);
-    background: transparent;
-    transition: background-color 0.2s ease;
+  /* how much of the writing lives here, against the biggest category */
+  .cat-bar {
+    height: 2px;
+    border-radius: 2px;
+    background: var(--line);
+    overflow: hidden;
 
-    &:hover {
-      background: var(--sunk);
+    span {
+      display: block;
+      width: var(--share);
+      height: 100%;
+      background: var(--heading-color);
+      transform-origin: 0 50%;
     }
+  }
 
-    i {
-      color: var(--line-strong);
+  .cat-subs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0;
+
+    a {
+      @extend %chip;
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      padding: 0.1rem 0.55rem;
+      font-size: 0.78rem;
+    }
+  }
+
+  .cat-latest {
+    margin: auto 0 0;
+    padding: 0.6rem 0 0;
+    border-top: 1px dashed var(--line);
+    list-style: none;
+
+    li {
+      overflow: hidden;
+      padding: 0.15rem 0;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      color: var(--text-muted-color);
+      font-size: 0.85rem;
+
+      &::before {
+        content: '— ';
+        color: var(--line-strong);
+      }
     }
 
     a {
+      position: relative;
+      z-index: 1;
       color: var(--text-color);
       text-decoration: none;
       border-bottom: 0;
     }
+  }
+}
 
-    .text-muted {
-      @extend %meta;
+@media (hover: hover) {
+  .cat-tile:hover {
+    border-color: var(--line-strong);
+    background: var(--sunk);
+    transform: translateY(-3px);
+
+    .cat-name a {
+      color: var(--heading-color);
     }
+
+    .cat-name i {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  #cat-grid .cat-latest a:hover {
+    color: var(--heading-color);
+    text-decoration: underline !important;
+    text-underline-offset: 0.2em;
   }
 }
 
@@ -1335,35 +1606,130 @@ div.highlighter-rouge:has(.code-header) {
 
 /* ---------- Archives ---------- */
 
+/* one unbroken line for the whole timeline. The theme drew it as a 3.1rem piece per row
+   at fixed pixel offsets, so any change in font width or row height broke it into steps. */
 #archives {
+  --rail: 5rem; /* where the line runs: day + month column */
+  position: relative;
+  padding-left: 0 !important;
+  letter-spacing: 0;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 1.75rem;
+    bottom: 1.5rem;
+    left: var(--rail);
+    width: 1px;
+    background: var(--line-strong);
+  }
+
   .year {
-    margin: 2.25rem 0 0.75rem;
+    position: relative;
+    left: 0;
+    height: auto;
+    margin: 2.5rem 0 0.5rem;
     color: var(--heading-color);
     font-family: $text;
     font-size: 1.6rem;
-    font-weight: 600;
+    font-weight: 700;
+    line-height: 1.4;
     letter-spacing: -0.03em;
+
+    &:first-child {
+      margin-top: 0.5rem;
+    }
+
+    &::before {
+      display: none !important;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: calc(var(--rail) - 5px);
+      width: 11px;
+      height: 11px;
+      margin-top: -5.5px;
+      border: 2px solid var(--heading-color);
+      border-radius: 50%;
+      background: var(--main-bg);
+      box-shadow: none;
+    }
+  }
+
+  ul {
+    margin: 0;
   }
 
   ul li {
+    display: grid;
+    grid-template-columns: 1.6rem calc(var(--rail) - 1.6rem) minmax(0, 1fr);
+    align-items: baseline;
+    position: relative;
+    padding: 0.55rem 0;
+    font-size: 1.05rem;
+    line-height: 1.6;
     background: transparent !important;
 
-    &:nth-child(odd) {
-      background: transparent !important;
+    &::before {
+      display: none !important;
+    }
+
+    /* the dot on the line */
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: calc(var(--rail) - 3px);
+      width: 7px;
+      height: 7px;
+      margin-top: -3.5px;
+      border-radius: 50%;
+      background: var(--line-strong);
+      transition: background-color 0.2s ease, transform 0.3s $ease;
     }
 
     .date {
       @extend %meta;
+      right: 0;
+      width: auto;
+      margin: 0 !important;
+      text-align: left;
     }
 
     .date.day {
       color: var(--text-color);
+      font-size: 0.85rem;
+      text-align: right;
+    }
+
+    .date.month {
+      padding-left: 0.4rem;
     }
 
     a {
+      overflow: hidden;
+      top: 0;
+      margin: 0;
+      padding-left: 1.4rem;
       color: var(--heading-color);
+      white-space: nowrap;
+      text-overflow: ellipsis;
       text-decoration: none;
       border-bottom: 0;
+
+      &::before {
+        display: none !important;
+      }
+    }
+  }
+
+  @media (hover: hover) {
+    ul li:hover::after {
+      background: var(--heading-color);
+      transform: scale(1.4);
     }
   }
 }
@@ -1555,14 +1921,6 @@ body:has(article[data-toc]) #constellation {
   }
 }
 
-@keyframes word-in {
-  from {
-    opacity: 0;
-    filter: blur(8px);
-    transform: translateY(0.45em);
-  }
-}
-
 @keyframes intro-exit {
   to {
     opacity: 0.15;
@@ -1602,18 +1960,8 @@ body:has(article[data-toc]) #constellation {
   }
 
   .intro-label,
-  .intro-desc,
   article > header {
     animation: enter 0.7s $ease both;
-  }
-
-  .intro-desc {
-    animation-delay: 0.45s;
-  }
-
-  .intro-title .w {
-    animation: word-in 0.9s $ease both;
-    animation-delay: calc(0.12s + var(--i) * 0.09s);
   }
 
   #post-list .post-preview {
@@ -1696,8 +2044,6 @@ body:has(article[data-toc]) #constellation {
   }
 
   .intro-label,
-  .intro-desc,
-  .intro-title .w,
   article > header,
   #post-list .post-preview {
     animation: none !important;
@@ -1886,11 +2232,6 @@ footer .footer-write {
 
   #tags {
     justify-content: flex-start !important;
-  }
-
-  .categories .card-header .text-muted {
-    display: block;
-    margin: 0.15rem 0 0 0 !important;
   }
 }
 

@@ -48,14 +48,7 @@ layout: default
 
 {% if paginator.page == 1 %}
   <section class="intro px-xl-1" aria-label="Intro">
-    <p class="intro-label">기술 · 투자 · 자본주의</p>
-    <h1 class="intro-title">
-      {%- assign words = site.tagline | split: ' ' -%}
-      {%- for w in words -%}
-        <span class="w" style="--i: {{ forloop.index0 }}">{{ w }}</span>{% unless forloop.last %}{{ ' ' }}{% endunless %}
-      {%- endfor -%}
-    </h1>
-    <p class="intro-desc">{{ site.description }}</p>
+    <p class="intro-label">{{ site.tagline }}</p>
   </section>
 {% endif %}
 
