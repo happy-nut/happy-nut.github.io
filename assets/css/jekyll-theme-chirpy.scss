@@ -1392,6 +1392,17 @@ div.highlighter-rouge:has(.code-header) {
   border-bottom: 0 !important;
 }
 
+/* the name link stretches over the whole tile, so it is :hover anywhere on it; the theme's
+   post-link hover paints it orange with !important */
+#cat-grid a:hover,
+#tags a.tag:hover {
+  color: var(--heading-color) !important;
+}
+
+#tags a.tag.tier-4:hover {
+  color: var(--main-bg) !important;
+}
+
 .cat-tile {
   position: relative;
   display: flex;
