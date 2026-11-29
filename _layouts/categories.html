@@ -6,7 +6,6 @@ layout: page
 {% comment %} top categories are each post's first category; key = zero-padded count, so a plain sort orders by size {% endcomment %}
 {% assign keys = '' | split: '' %}
 {% assign seen = '' | split: '' %}
-{% assign max = 0 %}
 {% for post in site.posts %}
   {% assign top = post.categories[0] %}
   {% if top %}
@@ -16,7 +15,6 @@ layout: page
       {% for p in site.posts %}
         {% if p.categories[0] == top %}{% assign n = n | plus: 1 %}{% endif %}
       {% endfor %}
-      {% if n > max %}{% assign max = n %}{% endif %}
       {% assign padded = n | prepend: '0000' | slice: -4, 4 %}
       {% assign entry = padded | append: '|' | append: top %}
       {% assign keys = keys | push: entry %}
@@ -25,7 +23,10 @@ layout: page
 {% endfor %}
 {% assign keys = keys | sort | reverse %}
 
-<div id="cat-grid">
+{% assign total_posts = site.posts | size %}
+<p class="index-meta"><b>{{ keys.size }}</b> categories <span>/</span> <b>{{ total_posts }}</b> posts</p>
+
+<ol id="cat-index">
   {% for key in keys %}
     {% assign parts = key | split: '|' %}
     {% assign name = parts[1] %}
@@ -39,30 +40,30 @@ layout: page
         {% if sub %}{% unless subs contains sub %}{% assign subs = subs | push: sub %}{% endunless %}{% endif %}
       {% endif %}
     {% endfor %}
-    {% assign share = count | times: 100 | divided_by: max %}
 
-    <section class="cat-tile" style="--i: {{ forloop.index0 }}; --share: {{ share }}%">
-      <header class="cat-head">
+    <li class="cat-row" style="--i: {{ forloop.index0 }}">
+      <a class="cat-link" href="{{ name | slugify | url_encode | prepend: '/categories/' | append: '/' | relative_url }}">
         <span class="cat-no">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
-        <span class="cat-count">{{ count }}<small>편</small></span>
-      </header>
-      <h2 class="cat-name">
-        <a href="{{ name | slugify | url_encode | prepend: '/categories/' | append: '/' | relative_url }}">{{ name }}</a>
-        <i class="fas fa-arrow-right" aria-hidden="true"></i>
-      </h2>
-      <div class="cat-bar" aria-hidden="true"><span></span></div>
-      {% if subs.size > 0 %}
-        <p class="cat-subs">
-          {% for sub in subs %}
-            <a href="{{ sub | slugify | url_encode | prepend: '/categories/' | append: '/' | relative_url }}">{{ sub }}</a>
-          {% endfor %}
-        </p>
-      {% endif %}
-      <ul class="cat-latest">
-        {% for p in latest %}
-          <li><a href="{{ p.url | relative_url }}">{{ p.title }}</a></li>
-        {% endfor %}
-      </ul>
-    </section>
+        <span class="cat-name">{{ name }}</span>
+        <span class="cat-count">{{ count }}</span>
+        <i class="fas fa-arrow-right cat-arrow" aria-hidden="true"></i>
+      </a>
+      <div class="cat-more">
+        <div class="cat-more-in">
+          {% if subs.size > 0 %}
+            <p class="cat-subs">
+              {% for sub in subs %}
+                <a href="{{ sub | slugify | url_encode | prepend: '/categories/' | append: '/' | relative_url }}">{{ sub }}</a>
+              {% endfor %}
+            </p>
+          {% endif %}
+          <ul class="cat-latest">
+            {% for p in latest %}
+              <li><a href="{{ p.url | relative_url }}">{{ p.title }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </li>
   {% endfor %}
-</div>
+</ol>
