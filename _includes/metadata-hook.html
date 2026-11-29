@@ -1,11 +1,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
-<script defer src="{{ '/assets/js/constellation.js' | relative_url }}"></script>
-<script defer src="{{ '/assets/js/sidebar.js' | relative_url }}"></script>
-<script defer src="{{ '/assets/js/write-bar.js' | relative_url }}"></script>
-<script defer src="{{ '/assets/js/toc-inline.js' | relative_url }}"></script>
-<script defer src="{{ '/assets/js/share.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/constellation.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script defer src="{{ '/assets/js/sidebar.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script defer src="{{ '/assets/js/write-bar.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script defer src="{{ '/assets/js/toc-inline.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script defer src="{{ '/assets/js/share.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 {% if page.layout == 'post' %}<meta name="post-path" content="{{ page.path }}">{% endif %}
 {%- comment -%} pwa.enabled is off (it kept re-registering the service worker), so link our manifest here: home-screen name, icons, and the light app bars. {%- endcomment -%}
 <link rel="manifest" href="{{ '/assets/img/favicons/site.webmanifest' | relative_url }}">
