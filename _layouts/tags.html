@@ -1,6 +1,6 @@
 ---
 layout: page
-# All the tags, sized by use, with a live filter
+# All the tags as one flowing paragraph, sized by use; hover one to preview its posts
 ---
 
 {% assign tags = '' | split: '' %}
@@ -13,27 +13,33 @@ layout: page
   <label class="tag-search">
     <i class="fas fa-search" aria-hidden="true"></i>
     <input type="search" placeholder="태그 찾기" aria-label="태그 찾기" autocomplete="off">
+    <span class="tag-total" aria-live="polite">{{ sorted_tags.size }}</span>
   </label>
   <div class="tag-sort" role="group" aria-label="정렬">
     <button type="button" data-sort="count" aria-pressed="true">많이 쓴 순</button>
     <button type="button" data-sort="name" aria-pressed="false">가나다순</button>
   </div>
-  <span class="tag-total" aria-live="polite">{{ sorted_tags.size }}개</span>
+</div>
+
+<div class="tag-peek" aria-live="polite">
+  <a class="tag-peek-name" href="#tags"></a>
+  <ul class="tag-peek-posts"></ul>
 </div>
 
 <div id="tags">
   {% for t in sorted_tags %}
     {% assign n = site.tags[t].size %}
-    {% if n >= 5 %}{% assign tier = 4 %}{% elsif n >= 3 %}{% assign tier = 3 %}{% elsif n == 2 %}{% assign tier = 2 %}{% else %}{% assign tier = 1 %}{% endif %}
+    {% assign titles = site.tags[t] | map: 'title' %}
+    {% assign urls = site.tags[t] | map: 'url' %}
     <a
-      class="tag tier-{{ tier }}"
+      class="tag-word{% if n >= 3 %} is-big{% endif %}{% if n == 1 %} is-small{% endif %}"
       href="{{ t | slugify | url_encode | prepend: '/tags/' | append: '/' | relative_url }}"
       data-name="{{ t }}"
       data-count="{{ n }}"
-      style="--i: {{ forloop.index0 }}"
-    >
-      <span class="tag-hash">#</span>{{ t }}<sup>{{ n }}</sup>
-    </a>
+      data-titles="{{ titles | jsonify | escape }}"
+      data-urls="{{ urls | jsonify | escape }}"
+      style="--n: {{ n }}; --i: {{ forloop.index0 }}"
+    ><span class="tag-hash">#</span><span class="tag-name">{{ t }}</span><sup>{{ n }}</sup></a>
   {% endfor %}
 </div>
 <p class="tag-empty" hidden>맞는 태그가 없어요</p>
