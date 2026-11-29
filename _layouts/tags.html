@@ -1,0 +1,41 @@
+---
+layout: page
+# All the tags, sized by use, with a live filter
+---
+
+{% assign tags = '' | split: '' %}
+{% for t in site.tags %}
+  {% assign tags = tags | push: t[0] %}
+{% endfor %}
+{% assign sorted_tags = tags | sort_natural %}
+
+<div id="tag-tools">
+  <label class="tag-search">
+    <i class="fas fa-search" aria-hidden="true"></i>
+    <input type="search" placeholder="태그 찾기" aria-label="태그 찾기" autocomplete="off">
+  </label>
+  <div class="tag-sort" role="group" aria-label="정렬">
+    <button type="button" data-sort="count" aria-pressed="true">많이 쓴 순</button>
+    <button type="button" data-sort="name" aria-pressed="false">가나다순</button>
+  </div>
+  <span class="tag-total" aria-live="polite">{{ sorted_tags.size }}개</span>
+</div>
+
+<div id="tags">
+  {% for t in sorted_tags %}
+    {% assign n = site.tags[t].size %}
+    {% if n >= 5 %}{% assign tier = 4 %}{% elsif n >= 3 %}{% assign tier = 3 %}{% elsif n == 2 %}{% assign tier = 2 %}{% else %}{% assign tier = 1 %}{% endif %}
+    <a
+      class="tag tier-{{ tier }}"
+      href="{{ t | slugify | url_encode | prepend: '/tags/' | append: '/' | relative_url }}"
+      data-name="{{ t }}"
+      data-count="{{ n }}"
+      style="--i: {{ forloop.index0 }}"
+    >
+      <span class="tag-hash">#</span>{{ t }}<sup>{{ n }}</sup>
+    </a>
+  {% endfor %}
+</div>
+<p class="tag-empty" hidden>맞는 태그가 없어요</p>
+
+<script defer src="{{ '/assets/js/tags.js' | relative_url }}"></script>
