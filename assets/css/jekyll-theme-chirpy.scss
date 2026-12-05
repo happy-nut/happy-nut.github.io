@@ -1419,11 +1419,22 @@ div.highlighter-rouge:has(.code-header) {
   background: transparent !important;
 
   .lineno {
-    color: var(--line-strong) !important;
+    color: var(--text-muted-color) !important;
   }
 }
 
 /* ---------- After the post ---------- */
+
+/* the body sits inside article.px-1; give the tail the same inset and drop the theme's -0.5rem nav bleed */
+#tail-wrapper > #related-posts,
+#tail-wrapper > .post-navigation {
+  margin-inline: 0;
+  padding-inline: 0.25rem;
+}
+
+#tail-wrapper > .post-navigation .btn {
+  inset-inline: 0; /* the theme nudges them 0.5px to butt borders together; ours have a gap */
+}
 
 #related-posts {
   > h3 {
