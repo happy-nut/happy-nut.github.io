@@ -53,6 +53,15 @@ $D $U/ $E/SEARCH-open.png \
 
 Flags: `--width <px>` (default 1280; under 768 emulates a touch phone: `(hover: none)` and `(pointer: coarse)` match), `--click <css>`, `--type <css> <text>` (real key events, so `keyup` handlers fire; `\n` in the text presses Enter), `--wait <ms>`, `--eval <js>`, `--shot <png>`, `--full` (full-page capture), `--scheme light|dark` (otherwise Chrome follows the macOS appearance), `--hover <css>` (moves the mouse to the element's center and waits 700ms for hover transitions), `--force-hover <css>` (pins `:hover` on that element through DevTools, the state a tapped element keeps on a real phone after you navigate back; a headless mouse cannot reproduce it), `--profile <dir>` (keep and reuse that Chrome profile, to test what a returning visitor's service worker and caches do). Exit 1 and `no element: <css>` when a selector is missing. Set `CHROME=` for a non-default Chrome path.
 
+Whole-site layout sweep: `audit.mjs`. Run it after any CSS or layout change, not only on the page you touched; a style override can break a component that only a few old posts use (a callout icon sat on its text for weeks because no check opened a post with a callout).
+
+```bash
+.claude/skills/verify-blog/audit.mjs $U/ .verify-evidence/audit-$(date +%Y%m%d-%H%M)   # every sitemap page × 390/1280 × light/dark, ~8 min
+.claude/skills/verify-blog/audit.mjs $U/ /tmp/a --widths 390 --schemes light --only 구조적   # one page, quick
+```
+
+It flags `overflow` (sideways scroll), `overlap` (visible text on text; text hidden by ellipsis or line clamp is ignored), `icon` (an absolute `::before`/`::after` on its own element's text), `contrast` (< 3:1 against the first opaque background), `image` (does not load) and `console` (JS errors, failed requests). Output: one line per finding group with how many page × mode combinations hit it, `findings.json` with every page, and a cropped PNG per group. Animations are switched off during the sweep, so it does not judge motion. It cannot judge taste or a component that renders but looks unstyled; for that, also take `--full` shots of the main pages with `drive.mjs` and look.
+
 Secondary: the built-in browser (`mcp__Claude_Browser__*`) or Claude in Chrome, when you want to look around interactively. Its screenshots are not saved to disk, so take the evidence shots with `drive.mjs`.
 
 Stable handles (Chirpy 7.x markup):
@@ -92,11 +101,14 @@ Kills only the PID recorded at `start` (the jekyll process itself) and deletes `
 
 - `serve.sh start|doctor|stop|url` — above. `PORT` env picks the instance.
 - `drive.mjs <url> <out.png> [steps...]` — above. Needs Node 22+ and Google Chrome.
+- `audit.mjs <base-url> <out-dir> [--only <text>] [--widths 390,1280] [--schemes light,dark]` — whole-site layout sweep, above.
 - `bash tools/test.sh` — production build + link check (repo's own, mirrors `.github/workflows/pages-deploy.yml`).
 
 ## Known site-wide gotchas
 
 - The PWA service worker (`pwa.cache.enabled: true`) is registered on localhost too. After editing a page, a reload can serve the cached copy. Hard-reload, or in the page run `(await navigator.serviceWorker.getRegistrations()).forEach(r=>r.unregister())` and reload.
+- `drive.mjs --full` shots show big blank holes (post cards, h2, callouts, tables, the TOC, a washed-out title) because those enter with scroll-driven animations (`animation-timeline: view()`/`scroll()`) and a full-page capture never scrolls. They are not bugs. To judge one, `--eval "document.querySelector('<css>').scrollIntoView({block:'center'})" --wait 800` and take a normal shot, or read its opacity. `audit.mjs` switches animations off, so it is not fooled.
+- The blank block under Older/Newer on posts is the giscus comments iframe, which loads lazily when you scroll near it.
 - Build warns `Conflict: ... categories/<name>/index.html` when two posts spell a category with different case (`Life` vs `life`). That is a content bug, not a harness bug; keep categories lowercase.
 
 ## Deeper layers (only if a need shows up)
