@@ -428,7 +428,10 @@
     $app.querySelector('#settings').onclick = () => { flush(); openSettings(); };
     $app.querySelector('#publish').onclick = () => { flush(); publish(); };
     $app.querySelectorAll('.icon-btn[aria-label]').forEach((b) => { b.title = b.getAttribute('aria-label'); });
-    const placeImage = async (f) => {
+    // 한 번에 하나씩 올린다. 커밋이 겹치면 GitHub 이 409 로 거절한다.
+    let uploads = Promise.resolve();
+    const placeImage = (f) => (uploads = uploads.then(() => placeNow(f)));
+    const placeNow = async (f) => {
       const mine = ed;
       const path = await uploadImage(f);
       if (!path) return false;
