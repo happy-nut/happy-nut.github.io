@@ -324,6 +324,7 @@
   };
   // Chirpy 캡션 관례: 이미지 바로 다음 줄의 *기울임* 은 캡션이다. 편집기가 한 줄로 붙인 것을 다시 나눈다.
   const fromRich = (md) => md.replace(/(!\[[^\]\n]*\]\([^)\s]*\))[ \t]*(\*[^*\n]+\*|_[^_\n]+_)/g, '$1\n$2')
+    .replace(/^(!\[[^\]\n]*\]\([^)\s]*\))(?=[^\n])/gm, '$1\n\n')
     .replace(/(\n(> ?)*([-*+]|\d+\.)[ \t]*)+\s*$/, '').trimEnd();
   const ACTIVE = { heading: ['heading', { level: 2 }], bold: ['bold'], quote: ['blockquote'], list: ['bulletList'], link: ['link'], code: ['codeBlock'] };
 
@@ -430,14 +431,33 @@
     $app.querySelector('#settings').onclick = () => { flush(); openSettings(); };
     $app.querySelector('#publish').onclick = () => { flush(); publish(); };
     $app.querySelectorAll('.icon-btn[aria-label]').forEach((b) => { b.title = b.getAttribute('aria-label'); });
-    $app.querySelector('#file').onchange = async (e) => {
-      const f = e.target.files[0]; e.target.value = '';
-      if (!f) return;
+    const placeImage = async (f) => {
       const path = await uploadImage(f);
       if (!path) return;
       if (raw()) insert($body, `\n![사진 설명](/${path})\n`, '사진 설명');
-      else ed.editor.chain().focus().setImage({ src: `/${path}`, alt: '' }).run();
+      else {
+        ed.editor.chain().focus().setImage({ src: `/${path}`, alt: '' }).run();
+        // 사진이 선택된 채로 남으면 이어 치는 글자가 사진을 지운다. 커서를 사진 다음 줄로 옮긴다.
+        const { to } = ed.editor.state.selection;
+        if (to >= ed.editor.state.doc.content.size) ed.editor.commands.insertContentAt(to, { type: 'paragraph' });
+        ed.editor.commands.focus(to + 1);
+      }
     };
+    $app.querySelector('#file').onchange = (e) => {
+      const f = e.target.files[0]; e.target.value = '';
+      if (f) placeImage(f);
+    };
+    // 편집기는 클립보드의 사진 파일을 버린다. 편집기보다 먼저(capture) 받아 사진 버튼처럼 올린다.
+    const onPaste = async (e) => {
+      const files = [...(e.clipboardData?.items || [])]
+        .filter((i) => i.kind === 'file' && i.type.startsWith('image/'))
+        .map((i) => i.getAsFile()).filter(Boolean);
+      if (!files.length) return;
+      e.preventDefault(); e.stopPropagation();
+      for (const f of files) await placeImage(f);
+    };
+    $app.querySelector('#rich').addEventListener('paste', onPaste, true);
+    $body.addEventListener('paste', onPaste);
     $app.querySelectorAll('[data-act]').forEach((b) => {
       b.onmousedown = (e) => e.preventDefault();
       b.onclick = () => {

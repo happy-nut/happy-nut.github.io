@@ -9,7 +9,8 @@
   const out = [];
   for (const [p, t] of Object.entries(files)) {
     const body = t.replace(/^---[\s\S]*?\n---\n?/, '');
-    const rt = ed.roundtrip(body).replace(/(!\[[^\]\n]*\]\([^)\s]*\))[ \t]*(\*[^*\n]+\*|_[^_\n]+_)/g, '$1\n$2');
+    const rt = ed.roundtrip(body).replace(/(!\[[^\]\n]*\]\([^)\s]*\))[ \t]*(\*[^*\n]+\*|_[^_\n]+_)/g, '$1\n$2')
+      .replace(/^(!\[[^\]\n]*\]\([^)\s]*\))(?=[^\n])/gm, '$1\n\n');
     const a = norm(body), b = norm(rt);
     if (a !== b) { let i = 0; while (a[i] === b[i]) i++; out.push(`${p}\n  - ${a.slice(Math.max(0, i - 60), i + 80)}\n  + ${b.slice(Math.max(0, i - 60), i + 80)}`); }
   }

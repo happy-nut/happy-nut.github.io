@@ -1,6 +1,7 @@
 // Paste into drive.mjs --eval on /admin/ before logging in. Replaces fetch to api.github.com with an
 // in-memory repo seeded from /__fixture.json (see fake-github.sh). Writes land in window.__fake.files;
 // window.__fake.log lists every call. Actions runs report in_progress once, then success.
+// Uploaded images also show in the page: <img> pointing at raw.githubusercontent.com/... is swapped for the uploaded bytes.
 (async () => {
   const seed = await (await fetch('/__fixture.json')).json();
   const files = new Map(Object.entries(seed));
@@ -10,7 +11,11 @@
   const shas = new Map([...files.keys()].map((p) => [p, sha()]));
   const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
   const real = window.fetch.bind(window);
-  window.__fake = { files, log, shas };
+  const RAW = 'https://raw.githubusercontent.com/happy-nut/happy-nut.github.io/main/';
+  const blobs = new Map();
+  const swap = (img) => { const b = blobs.get(img.getAttribute('src')?.replace(RAW, '')); if (b) img.src = b; };
+  new MutationObserver(() => document.querySelectorAll(`img[src^="${RAW}"]`).forEach(swap)).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['src'] });
+  window.__fake = { files, log, shas, blobs };
   window.fetch = async (input, init = {}) => {
     const url = String(input?.url || input);
     if (!url.startsWith('https://api.github.com')) return real(input, init);
@@ -30,6 +35,7 @@
         if (files.has(p) && body.sha !== shas.get(p)) return json({ message: 'sha mismatch' }, 409);
         const bytes = Uint8Array.from(atob(body.content), (c) => c.charCodeAt(0));
         files.set(p, /\.(md|ya?ml)$/.test(p) ? new TextDecoder().decode(bytes) : `<${bytes.length} bytes>`);
+        if (!/\.(md|ya?ml)$/.test(p)) blobs.set(p, URL.createObjectURL(new Blob([bytes])));
         shas.set(p, sha());
         log.push(`  message: ${body.message}`);
         return json({ commit: { sha: sha() }, content: { sha: shas.get(p) } }, 201);
