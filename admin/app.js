@@ -433,15 +433,19 @@
     $app.querySelectorAll('.icon-btn[aria-label]').forEach((b) => { b.title = b.getAttribute('aria-label'); });
     const placeImage = async (f) => {
       const path = await uploadImage(f);
-      if (!path) return;
+      if (!path) return false;
       if (raw()) insert($body, `\n![사진 설명](/${path})\n`, '사진 설명');
       else {
         ed.editor.chain().focus().setImage({ src: `/${path}`, alt: '' }).run();
         // 사진이 선택된 채로 남으면 이어 치는 글자가 사진을 지운다. 커서를 사진 다음 줄로 옮긴다.
-        const { to } = ed.editor.state.selection;
-        if (to >= ed.editor.state.doc.content.size) ed.editor.commands.insertContentAt(to, { type: 'paragraph' });
-        ed.editor.commands.focus(to + 1);
+        // (문단 가운데에 넣으면 커서가 이미 다음 문단에 있어 그대로 둔다)
+        const sel = ed.editor.state.selection;
+        if (sel.node) {
+          if (sel.to >= ed.editor.state.doc.content.size) ed.editor.commands.insertContentAt(sel.to, { type: 'paragraph' });
+          ed.editor.commands.focus(sel.to + 1);
+        }
       }
+      return true;
     };
     $app.querySelector('#file').onchange = (e) => {
       const f = e.target.files[0]; e.target.value = '';
@@ -452,10 +456,15 @@
       const files = [...(e.clipboardData?.items || [])]
         .filter((i) => i.kind === 'file' && i.type.startsWith('image/'))
         .map((i) => i.getAsFile()).filter(Boolean);
-      // 글과 사진이 함께 복사된 것(문서·웹 선택)은 편집기에 맡긴다. 사진만 있을 때 가로챈다.
-      if (!files.length || e.clipboardData.getData('text/plain').trim()) return;
+      // 글과 사진을 함께 복사한 것(문서·웹 선택)은 편집기에 맡긴다. 사진을 길게 눌러 복사하면
+      // 주소 글자가 딸려 오기도 하니, 글이 있는지는 text/plain 이 아니라 HTML 의 사진 밖 글자로 본다.
+      const html = e.clipboardData.getData('text/html');
+      const prose = html && new DOMParser().parseFromString(html, 'text/html').body.textContent.trim();
+      if (!files.length || prose) return;
       e.preventDefault(); e.stopPropagation();
-      for (const f of files) await placeImage(f);
+      let failed = 0;
+      for (const f of files) if (!(await placeImage(f))) failed += 1;
+      if (failed) toast(`사진 ${files.length}장 중 ${failed}장을 못 올렸어요`, 5000);
     };
     $app.querySelector('#rich').addEventListener('paste', onPaste, true);
     $body.addEventListener('paste', onPaste);
