@@ -324,7 +324,7 @@
   };
   // Chirpy 캡션 관례: 이미지 바로 다음 줄의 *기울임* 은 캡션이다. 편집기가 한 줄로 붙인 것을 다시 나눈다.
   const fromRich = (md) => md.replace(/(!\[[^\]\n]*\]\([^)\s]*\))[ \t]*(\*[^*\n]+\*|_[^_\n]+_)/g, '$1\n$2')
-    .replace(/^(!\[[^\]\n]*\]\([^)\s]*\))(?=[^\n])/gm, '$1\n\n')
+    .replace(/^(!\[[^\]\n]*\]\([^)\s]*\))(?=[^\n{])/gm, '$1\n\n') // 사진 뒤에 붙은 글은 다음 문단으로. `{: w=… }` 속성은 사진에 둔다
     .replace(/(\n(> ?)*([-*+]|\d+\.)[ \t]*)+\s*$/, '').trimEnd();
   const ACTIVE = { heading: ['heading', { level: 2 }], bold: ['bold'], quote: ['blockquote'], list: ['bulletList'], link: ['link'], code: ['codeBlock'] };
 
@@ -452,7 +452,8 @@
       const files = [...(e.clipboardData?.items || [])]
         .filter((i) => i.kind === 'file' && i.type.startsWith('image/'))
         .map((i) => i.getAsFile()).filter(Boolean);
-      if (!files.length) return;
+      // 글과 사진이 함께 복사된 것(문서·웹 선택)은 편집기에 맡긴다. 사진만 있을 때 가로챈다.
+      if (!files.length || e.clipboardData.getData('text/plain').trim()) return;
       e.preventDefault(); e.stopPropagation();
       for (const f of files) await placeImage(f);
     };

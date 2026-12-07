@@ -6,11 +6,13 @@
   const div = document.createElement('div'); document.body.append(div);
   const ed = WriteEditor.create(div, '');
   const norm = (md) => { const d = document.createElement('div'); d.innerHTML = marked.parse(md || ''); return d.innerHTML.replace(/(<img[^>]*>)\s+(<em>)/g, '$1$2').replace(/\s+/g, ' ').replace(/\s*(<\/?(p|li|ul|ol|h\d|blockquote|tr|td|th|thead|tbody|table)\b[^>]*>)\s*/g, '$1').trim(); };
+  // Same post-processing the app applies before saving, read from app.js so the two never drift apart.
+  const app = await (await fetch('/admin/app.js')).text();
+  const fromRich = eval(app.match(/const fromRich = ([\s\S]*?\.trimEnd\(\));/)[1]);
   const out = [];
   for (const [p, t] of Object.entries(files)) {
     const body = t.replace(/^---[\s\S]*?\n---\n?/, '');
-    const rt = ed.roundtrip(body).replace(/(!\[[^\]\n]*\]\([^)\s]*\))[ \t]*(\*[^*\n]+\*|_[^_\n]+_)/g, '$1\n$2')
-      .replace(/^(!\[[^\]\n]*\]\([^)\s]*\))(?=[^\n])/gm, '$1\n\n');
+    const rt = fromRich(ed.roundtrip(body));
     const a = norm(body), b = norm(rt);
     if (a !== b) { let i = 0; while (a[i] === b[i]) i++; out.push(`${p}\n  - ${a.slice(Math.max(0, i - 60), i + 80)}\n  + ${b.slice(Math.max(0, i - 60), i + 80)}`); }
   }
