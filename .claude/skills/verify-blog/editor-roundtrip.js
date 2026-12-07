@@ -6,9 +6,8 @@
   const div = document.createElement('div'); document.body.append(div);
   const ed = WriteEditor.create(div, '');
   const norm = (md) => { const d = document.createElement('div'); d.innerHTML = marked.parse(md || ''); return d.innerHTML.replace(/(<img[^>]*>)\s+(<em>)/g, '$1$2').replace(/\s+/g, ' ').replace(/\s*(<\/?(p|li|ul|ol|h\d|blockquote|tr|td|th|thead|tbody|table)\b[^>]*>)\s*/g, '$1').trim(); };
-  // Same post-processing the app applies before saving, read from app.js so the two never drift apart.
-  const app = await (await fetch('/admin/app.js')).text();
-  const fromRich = eval(app.match(/const fromRich = ([\s\S]*?\.trimEnd\(\));/)[1]);
+  // Same post-processing the app applies before saving (admin/from-rich.js defines window.fromRich).
+  if (!window.fromRich) await new Promise((r) => { const s = document.createElement('script'); s.src = '/admin/from-rich.js'; s.onload = r; document.head.append(s); });
   const out = [];
   for (const [p, t] of Object.entries(files)) {
     const body = t.replace(/^---[\s\S]*?\n---\n?/, '');
