@@ -430,7 +430,7 @@
     $app.querySelectorAll('.icon-btn[aria-label]').forEach((b) => { b.title = b.getAttribute('aria-label'); });
     // 한 번에 하나씩 올린다. 커밋이 겹치면 GitHub 이 409 로 거절한다.
     let uploads = Promise.resolve();
-    const placeImage = (f) => (uploads = uploads.then(() => placeNow(f)));
+    const placeImage = (f) => (uploads = uploads.then(() => placeNow(f)).catch((e) => { toast(`사진을 못 넣었어요: ${e.message}`, 4000); return false; }));
     const placeNow = async (f) => {
       const mine = ed;
       const path = await uploadImage(f);
