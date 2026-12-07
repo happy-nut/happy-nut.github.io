@@ -430,9 +430,8 @@
     $app.querySelectorAll('.icon-btn[aria-label]').forEach((b) => { b.title = b.getAttribute('aria-label'); });
     // 한 번에 하나씩 올린다. 커밋이 겹치면 GitHub 이 409 로 거절한다.
     let uploads = Promise.resolve();
-    const placeImage = (f) => (uploads = uploads.then(() => placeNow(f)).catch((e) => { toast(`사진을 못 넣었어요: ${e.message}`, 4000); return false; }));
-    const placeNow = async (f) => {
-      const mine = ed;
+    const placeImage = (f, mine = ed) => (uploads = uploads.then(() => placeNow(f, mine)).catch((e) => { toast(`사진을 못 넣었어요: ${e.message}`, 4000); return false; }));
+    const placeNow = async (f, mine) => {
       const path = await uploadImage(f);
       if (!path) return false;
       if (ed !== mine || !$body.isConnected) { toast('사진은 올렸지만 그새 글을 나가서 넣지 못했어요', 4000); return false; }
@@ -460,12 +459,14 @@
         .map((i) => i.getAsFile()).filter(Boolean);
       // 글과 사진을 함께 복사한 것(문서·웹 선택)은 편집기에 맡긴다. 사진을 길게 눌러 복사하면
       // 주소 글자가 딸려 오기도 하니, 글이 있는지는 text/plain 이 아니라 HTML 의 사진 밖 글자로 본다.
-      const html = e.clipboardData.getData('text/html');
-      const prose = html && new DOMParser().parseFromString(html, 'text/html').body.textContent.trim();
+      const html = e.clipboardData?.getData('text/html');
+      const page = html ? new DOMParser().parseFromString(html, 'text/html').body : null;
+      page?.querySelectorAll('style, script').forEach((n) => n.remove());
+      const prose = page?.textContent.trim();
       if (!files.length || prose) return;
       e.preventDefault(); e.stopPropagation();
-      let failed = 0;
-      for (const f of files) if (!(await placeImage(f))) failed += 1;
+      const mine = ed; // 붙여넣은 그 글에만 넣는다
+      const failed = (await Promise.all(files.map((f) => placeImage(f, mine)))).filter((ok) => !ok).length;
       if (failed && files.length > 1) toast(`사진 ${files.length}장 중 ${failed}장을 못 올렸어요`, 5000);
     };
     $app.querySelector('#rich').addEventListener('paste', onPaste, true);
