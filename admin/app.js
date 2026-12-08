@@ -323,8 +323,6 @@
     return d.innerHTML.replace(/(<img[^>]*>)\s+(<em>)/g, '$1$2').replace(/\s+/g, ' ').replace(/\s*(<\/?(p|li|ul|ol|h\d|blockquote|tr|td|th|thead|tbody|table)\b[^>]*>)\s*/g, '$1').trim();
   };
   // Chirpy 캡션 관례: 이미지 바로 다음 줄의 *기울임* 은 캡션이다. 편집기가 한 줄로 붙인 것을 다시 나눈다.
-  const fromRich = (md) => md.replace(/(!\[[^\]\n]*\]\([^)\s]*\))[ \t]*(\*[^*\n]+\*|_[^_\n]+_)/g, '$1\n$2')
-    .replace(/(\n(> ?)*([-*+]|\d+\.)[ \t]*)+\s*$/, '').trimEnd();
   const ACTIVE = { heading: ['heading', { level: 2 }], bold: ['bold'], quote: ['blockquote'], list: ['bulletList'], link: ['link'], code: ['codeBlock'] };
 
   function renderEditor() {
@@ -430,14 +428,49 @@
     $app.querySelector('#settings').onclick = () => { flush(); openSettings(); };
     $app.querySelector('#publish').onclick = () => { flush(); publish(); };
     $app.querySelectorAll('.icon-btn[aria-label]').forEach((b) => { b.title = b.getAttribute('aria-label'); });
-    $app.querySelector('#file').onchange = async (e) => {
-      const f = e.target.files[0]; e.target.value = '';
-      if (!f) return;
+    // 한 번에 하나씩 올린다. 커밋이 겹치면 GitHub 이 409 로 거절한다.
+    let uploads = Promise.resolve();
+    const placeImage = (f, mine = ed) => (uploads = uploads.then(() => placeNow(f, mine)).catch((e) => { toast(`사진을 못 넣었어요: ${e.message}`, 4000); return false; }));
+    const placeNow = async (f, mine) => {
       const path = await uploadImage(f);
-      if (!path) return;
+      if (!path) return false;
+      if (ed !== mine || !$body.isConnected) { toast('사진은 올렸지만 그새 글을 나가서 넣지 못했어요', 4000); return false; }
       if (raw()) insert($body, `\n![사진 설명](/${path})\n`, '사진 설명');
-      else ed.editor.chain().focus().setImage({ src: `/${path}`, alt: '' }).run();
+      else {
+        ed.editor.chain().focus().setImage({ src: `/${path}`, alt: '' }).run();
+        // 사진이 선택된 채로 남으면 이어 치는 글자가 사진을 지운다. 커서를 사진 다음 줄로 옮긴다.
+        // (문단 가운데에 넣으면 커서가 이미 다음 문단에 있어 그대로 둔다)
+        const sel = ed.editor.state.selection;
+        if (sel.node) {
+          if (!ed.editor.state.doc.resolve(sel.to).nodeAfter?.isTextblock) ed.editor.commands.insertContentAt(sel.to, { type: 'paragraph' });
+          ed.editor.commands.focus(sel.to + 1);
+        }
+      }
+      return true;
     };
+    $app.querySelector('#file').onchange = (e) => {
+      const f = e.target.files[0]; e.target.value = '';
+      if (f) placeImage(f);
+    };
+    // 편집기는 클립보드의 사진 파일을 버린다. 편집기보다 먼저(capture) 받아 사진 버튼처럼 올린다.
+    const onPaste = async (e) => {
+      const files = [...(e.clipboardData?.items || [])]
+        .filter((i) => i.kind === 'file' && i.type.startsWith('image/'))
+        .map((i) => i.getAsFile()).filter(Boolean);
+      // 글과 사진을 함께 복사한 것(문서·웹 선택)은 편집기에 맡긴다. 사진을 길게 눌러 복사하면
+      // 주소 글자가 딸려 오기도 하니, 글이 있는지는 text/plain 이 아니라 HTML 의 사진 밖 글자로 본다.
+      const html = e.clipboardData?.getData('text/html');
+      const page = html ? new DOMParser().parseFromString(html, 'text/html').body : null;
+      page?.querySelectorAll('style, script').forEach((n) => n.remove());
+      const prose = page?.textContent.trim();
+      if (!files.length || prose) return;
+      e.preventDefault(); e.stopPropagation();
+      const mine = ed; // 붙여넣은 그 글에만 넣는다
+      const failed = (await Promise.all(files.map((f) => placeImage(f, mine)))).filter((ok) => !ok).length;
+      if (failed && files.length > 1) toast(`사진 ${files.length}장 중 ${failed}장을 못 올렸어요`, 5000);
+    };
+    $app.querySelector('#rich').addEventListener('paste', onPaste, true);
+    $body.addEventListener('paste', onPaste);
     $app.querySelectorAll('[data-act]').forEach((b) => {
       b.onmousedown = (e) => e.preventDefault();
       b.onclick = () => {
