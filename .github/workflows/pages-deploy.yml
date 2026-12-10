@@ -39,6 +39,14 @@ jobs:
         id: pages
         uses: actions/configure-pages@v4
 
+      # Pages 가 main 원본을 그대로 내보내는 legacy 배포로 바뀌면 두 배포가 서로 덮어써 사이트가 원본 글자로 깨진다
+      - name: Check Pages source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          t=$(gh api "repos/${{ github.repository }}/pages" -q .build_type) || { echo "::error::Pages 설정을 읽지 못했다"; exit 1; }
+          [ "$t" = workflow ] || { echo "::error::Pages build_type is '$t'. Settings → Pages → Source 를 GitHub Actions 로 되돌린다."; exit 1; }
+
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
         with:
@@ -71,3 +79,14 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Check live site is built HTML
+        run: |
+          for i in $(seq 10); do
+            body=$(curl -sSL -w '\n%{http_code}' "${{ steps.deployment.outputs.page_url }}" || true)
+            code=${body##*$'\n'}; body=${body%$'\n'*}
+            start=$(printf '%s' "${body:0:15}" | tr 'A-Z' 'a-z')
+            [ "$code" = 200 ] && [ "$start" = '<!doctype html>' ] && exit 0
+            [ "$i" -lt 10 ] && sleep 30
+          done
+          echo "::error::live home is not built HTML (HTTP $code): ${body:0:80}"; exit 1
