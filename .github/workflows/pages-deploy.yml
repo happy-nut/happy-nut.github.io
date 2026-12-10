@@ -44,7 +44,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          t=$(gh api "repos/${{ github.repository }}/pages" -q .build_type)
+          t=$(gh api "repos/${{ github.repository }}/pages" -q .build_type) || { echo "::error::Pages 설정을 읽지 못했다"; exit 1; }
           [ "$t" = workflow ] || { echo "::error::Pages build_type is '$t'. Settings → Pages → Source 를 GitHub Actions 로 되돌린다."; exit 1; }
 
       - name: Setup Ruby
@@ -82,8 +82,10 @@ jobs:
 
       - name: Check live site is built HTML
         run: |
-          for i in 1 2 3 4 5 6; do
-            head=$(curl -fsS "${{ steps.deployment.outputs.page_url }}" | head -c 200) && case "$head" in '<!doctype html>'*|'<!DOCTYPE html>'*) exit 0;; esac
-            sleep 20
+          for i in $(seq 10); do
+            body=$(curl -fsS "${{ steps.deployment.outputs.page_url }}" || true)
+            start=$(printf '%s' "${body:0:15}" | tr 'A-Z' 'a-z')
+            [ "$start" = '<!doctype html>' ] && exit 0
+            [ "$i" -lt 10 ] && sleep 30
           done
-          echo "::error::live home is not built HTML: $head"; exit 1
+          echo "::error::live home is not built HTML: ${body:0:80}"; exit 1
