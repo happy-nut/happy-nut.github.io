@@ -41,7 +41,11 @@ math: false
 
 ## Category Examples
 
-카테고리·태그는 영문 소문자 kebab-case (대소문자가 다르면 같은 URL 로 겹친다)
+카테고리는 영문 소문자 kebab-case (대소문자가 다르면 같은 URL 로 겹친다)
+
+태그는 검색어다(2026-12-25 전체 재정리). 사람이 검색창에 칠 구체적인 말로 3~6개, 한국어 글이니 한국어가 기본이고 고유명·기술명은 영문 소문자 kebab-case(`claude-code`, `llm`). `ai`·`life` 같은 넓은 말 하나로 끝내지 않는다. 새 태그를 만들기 전에 이미 쓰는 태그(`/tags/`)에서 같은 뜻을 찾아 같은 표기로 단다.
+
+`papaca` 태그는 그 글을 파파카 SNS(스레드·인스타·X·유튜브)에 본문 그대로 싣는 스위치다. 사용자만 달고 뗀다. `/refine` 은 달지도 지우지도 않는다.
 
 회고: `[retrospect]` | 기술: `[engineering, kotlin]` | 리더십: `[leadership, psychology]` | AI: `[ai, fine-tuning]`
 
