@@ -2,7 +2,7 @@
 title: "시장의 파도를 타는 기술: 빅터 스페란데오의 통합 투자론"
 date: 2026-03-13 00:00:00 +0900
 categories: [finance, investment]
-tags: [victor-sperandeo, trading-strategy, risk-management, trend-following, technical-analysis, fundamental-analysis, macro-economy]
+tags: [빅터 스페란데오, 기술적 분석, 리스크 관리, 트레이딩]
 description: "전설적인 투자자 빅터 스페란데오의 3대 투자 원칙과 1-2-3 추세 분석법, 그리고 기술적·기본적 분석을 결합한 통합 투자 전략을 깊이 있게 살펴봅니다."
 mermaid: false
 math: false

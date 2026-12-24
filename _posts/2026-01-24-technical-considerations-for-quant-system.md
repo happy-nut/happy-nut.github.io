@@ -2,7 +2,7 @@
 title: "퀀트 시스템 구축 시 기술적으로 고려해야 할 것들"
 date: 2026-01-24 09:00:00 +0900
 categories: [engineering, architecture]
-tags: [quant, trading-system, backtest, architecture, automation]
+tags: [퀀트 투자, 자동매매, 백테스트, 소프트웨어 아키텍처]
 mermaid: true
 math: false
 description: "퀀트 투자를 위한 자동 매매 시스템 구축 시 기술적으로 중요하게 고려해야 할 4가지 요소(검증, 백테스팅, 간극 분석, 확장성)에 대해 경험을 바탕으로 이야기한다."

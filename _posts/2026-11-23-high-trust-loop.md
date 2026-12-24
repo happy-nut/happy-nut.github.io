@@ -2,7 +2,7 @@
 title: High trust loop
 date: 2026-11-23 08:15:39 +0900
 categories: [engineering]
-tags: [ai]
+tags: [high-trust-loop, AI 에이전트, AI 코딩, 코드 품질, papaca]
 mermaid: false
 math: false
 ---

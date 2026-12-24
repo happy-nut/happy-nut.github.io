@@ -2,7 +2,7 @@
 title: "Tailscale과 Termius로 Mac 원격 접속: 어디서든 내 책상 앞에 앉은 것처럼"
 date: 2026-01-17 09:00:00 +0900
 categories: [engineering, operation]
-tags: [mac, remote-access, tailscale, termius, vpn, ssh, caffeinate, productivity]
+tags: [tailscale, termius, 원격 접속, ssh]
 description: "Mac 원격 접속을 위한 Tailscale과 Termius 활용 가이드. 언제 어디서든 Mac PC에 접속하여 업무 효율을 높이는 방법을 소개한다."
 image: /assets/img/posts/tailscale-network-configuration.png
 mermaid: false

@@ -2,7 +2,7 @@
 title: "승률과 손익비: 지속 가능한 투자를 만드는 기대값의 원리"
 date: 2026-03-06 00:00:00 +0900
 categories: [finance, investment]
-tags: [risk-reward, win-rate, expectancy, position-sizing, trading-strategy]
+tags: [손익비, 승률, 기대값, 포지션 사이징, 리스크 관리, 트레이딩]
 description: "위험 대비 보상 비율(R/R)과 승률의 관계를 통해 투자의 기대값을 계산하고, 이를 포지션 사이징으로 연결하는 실전 리스크 관리법을 다룹니다."
 mermaid: false
 math: false

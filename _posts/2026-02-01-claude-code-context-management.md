@@ -2,7 +2,7 @@
 title: "Claude Code 효율을 극대화하는 컨텍스트 관리의 기술"
 date: 2026-02-01 00:00:00 +0900
 categories: [ai, llm]
-tags: [claude-code, prompt-engineering, context-management, llm, productivity]
+tags: [claude-code, 컨텍스트 엔지니어링, AI 코딩, AI 에이전트]
 image:
   path: /assets/img/posts/claude-code-optimization.png
   hide: true

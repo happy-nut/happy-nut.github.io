@@ -2,7 +2,7 @@
 title: "Claude Code와 함께 진화하는 나만의 개발 워크플로우"
 date: 2026-02-08 10:43:09 +0900
 categories: [engineering, analysis]
-tags: [claude-code, ai-agent, productivity, workflow, claudecode-mcp, oh-my-claudecode, viban]
+tags: [claude-code, mcp, 컨텍스트 엔지니어링, AI 에이전트, viban]
 mermaid: true
 math: false
 image: /assets/img/posts/viban-tui-kanban.png

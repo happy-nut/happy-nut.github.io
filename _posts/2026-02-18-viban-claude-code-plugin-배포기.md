@@ -2,7 +2,7 @@
 title: "VIBAN을 Claude Code 플러그인으로 배포하기까지"
 date: 2026-02-18 00:00:00 +0900
 categories: [engineering, analysis]
-tags: [claude-code, viban, npm, github-actions, plugin, open-source, kanban, ai-agent]
+tags: [viban, claude-code, npm, ci-cd, 오픈소스, AI 에이전트]
 mermaid: false
 math: false
 image: /assets/img/posts/viban-tui-board.png

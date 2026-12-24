@@ -2,7 +2,7 @@
 title: "Claude Code vs Oh My Opencode: 솔직한 비교 후기"
 date: 2026-01-09 00:22:20 +0900
 categories: [ai, llm]
-tags: [claude-dev, oh-my-opencode, ai-coding, review]
+tags: [claude-code, oh-my-opencode, AI 코딩, AI 에이전트]
 image: /assets/img/posts/oh-my-opencode-review.png
 mermaid: false
 math: false
